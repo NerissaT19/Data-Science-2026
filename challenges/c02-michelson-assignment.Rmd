@@ -104,7 +104,7 @@ df_q1
   - The mean velocities in my table are close to, but not exactly the same as, the values      from Michelson's table.
   
 - Why might your table differ from Michelson's?
-  - My table might differ from Michelson's because he, of course, had much less advanced      technology and may have made a few small errors in his calculations of the mean             velocities that my computer did not recreate.
+  - My table might differ from Michelson's because of rounding. His table appears to be        rounded to the nearest 10, based on the values from mine. 
   
 The `Velocity` values in the dataset are the speed of light *in air*; Michelson
 introduced a couple of adjustments to estimate the speed of light in a vacuum.
@@ -271,7 +271,7 @@ df_q2 %>%
 ## Creates visualization comparing velocity in a vacuum and distinctness
 df_q2 %>% 
   ggplot(aes(x = Distinctness, y = VelocityVacuum)) +
-  geom_boxplot() +
+  geom_boxplot(notch = TRUE) +
   geom_hline(aes(yintercept = LIGHTSPEED_VACUUM, color = "red")) +
   geom_label(
     aes(
@@ -314,7 +314,7 @@ df_q2 %>%
 - The median velocity was closest to Michelson's estimate when the distinctness was 2.
 - The median velocity was closest to the true value of the speed of light when the distinctness was 1.
 
-There is another pattern in the data that could explain the difference between Michelson's estimate and the true speed of light. The distinctness of the images has a noticeable effect on the measured velocity values. Interestingly, even though 1 is considered "poor" and 3 is considered "good," as the distinctness goes from 1 to 3, the median velocity increases and gets farther from the true speed of light. Since the majority of Michelson's measurements were taken at a distinctness of 2 or 3, his data was skewed towards the higher side and not as accurate as it could have been. 
+There is no pattern in the data that helps explain the difference between Michelson's estimate and `LIGHTSPEED_VACUUM`. Even though the median observed velocity seems to increase and get farther from the true speed of light as image distinctness increases, the overlapping notches in the box plot indicate that there is actually no statistically significant difference. There is no clear relationship between temperature and observed velocity, and the velocity values varied without a pattern day-to-day. 
 
 ## Bibliography
 
