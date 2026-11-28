@@ -157,15 +157,17 @@ df_q1
 | 2            |  39 |     299858.5 |
 | 1            |  15 |     299808.0 |
 
-**Observations**: - Write your observations here! - 3 is the most common
-distinctness, while 1 is the least common. - The mean velocities when
-distinctness is 2 or 3 are close to each other, being 3.2 km/s apart.
-However, the mean velocity when distinctness is 1 is about 50 km/s apart
-from the other mean velocities. - The highest distinctness has the
-highest number of occurrences and the highest mean velocity, while the
-lowest distinctness has the lowest of occurrences and the lowest mean
-velocity. - The mean velocities in my table are close to, but not
-exactly the same as, the values from Michelson’s table.
+**Observations**: 
+- Write your observations here! 
+  - 3 is the most common distinctness, while 1 is the least common. 
+  - The mean velocities when distinctness is 2 or 3 are close to each other, being 
+    3.2 km/s apart. However, the mean velocity when distinctness is 1 is about 50 km/s 
+    apart from the other mean velocities. 
+  - The highest distinctness has the highest number of occurrences and the highest 
+    mean velocity, while the lowest distinctness has the lowest of occurrences and 
+    the lowest mean velocity. 
+  - The mean velocities in my table are close to, but not exactly the same as, 
+    the values from Michelson’s table.
 
 - Why might your table differ from Michelson’s?
   - My table might differ from Michelson’s because of rounding. His
@@ -241,9 +243,9 @@ LIGHTSPEED_PM                             ## Plus/minus bounds of Michelson's es
 
     ## [1] 51
 
-**Observations**: - Is Michelson’s estimate of the error (his
-uncertainty) greater or less than the true error? - Michelson’s estimate
-of the error is less than the true error.
+**Observations**: 
+- Is Michelson’s estimate of the error (his uncertainty) greater or less than the true error? 
+  - Michelson’s estimate of the error is less than the true error.
 
 - Make a quantitative comparison between Michelson’s uncertainty and his
   error.
@@ -329,22 +331,25 @@ df_q2 %>%
 
 ![](c02-michelson-assignment_files/figure-gfm/q4-cf-real-simulated-1.png)<!-- -->
 
-**Observations**: Similarities - Both datasets have peaks and valleys in
-the mean around the same dates. - There are measurements that are
-outside the upper and lower control limits in both the real and
-simulated data.
+**Observations**: 
+Similarities 
+  - Both datasets have peaks and valleys in the mean around the same dates. 
+  - There are measurements that are outside the upper and lower control limits 
+    in both the real and simulated data.
 
-Differences - The gray line for the real data has more areas outside of
-the control limits than the gray line for the simulated data. - The gray
-line for the real data has areas outside of both the upper and lower
-control limits, while the gray line for the simulated data only has
-areas outside of the upper control limit. - The peaks in the mean are
-higher in the real data before June 23, and higher in the simulated data
-after June 23. - The mean in the real data starts and ends very close to
-the center line, while the mean in the simulated data starts below the
-center line and ends slightly above it. - The highest measurement in the
-real data is greater than in the simulated data. Similarly, the lowest
-measurement in the real data is lesser than in the simulated data.
+Differences 
+  - The gray line for the real data has more areas outside of the control limits 
+    than the gray line for the simulated data. 
+  - The gray line for the real data has areas outside of both the upper and lower
+    control limits, while the gray line for the simulated data only has areas 
+    outside of the upper control limit. 
+  - The peaks in the mean are higher in the real data before June 23, and higher 
+    in the simulated data after June 23. 
+  - The mean in the real data starts and ends very close to the center line, while 
+    the mean in the simulated data starts below the center line and ends slightly 
+    above it. 
+  - The highest measurement in the real data is greater than in the simulated data. 
+    Similarly, the lowest measurement in the real data is lesser than in the simulated data.
 
 ### **q5** You have access to a few other variables. Construct a **at least three** visualizations of `VelocityVacuum` against these other factors. Are there other patterns in the data that might help explain the difference between Michelson’s estimate and `LIGHTSPEED_VACUUM`?
 
