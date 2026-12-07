@@ -73,6 +73,7 @@ library(tidyverse)
     ## ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
 
 ``` r
+library(broom)
 library(rsample)
 
 # TODO: Include any other packages you need
@@ -256,6 +257,13 @@ data %>%
     ## $ Group                            <chr> "Control", "Control", "Control", "Con…
     ## $ Day                              <int> 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1…
 
+Our dataset tracks the name of each participant, their major, whether
+they listen to classical music or not, their age, the number missed on
+each attention test, the score change between two tests, what group they
+were in, and the day the tests were taken on. First, we decided to look
+at the median score changes between two daily tests of each group, as
+this information would directly answer our question.
+
 ``` r
 data %>%
   ggplot(aes(x = Group, y = Score.Change)) +
@@ -266,6 +274,18 @@ data %>%
     ## (`stat_boxplot()`).
 
 ![](c10-islands-pt2-assignment_files/figure-gfm/unnamed-chunk-3-1.png)<!-- -->
+
+Over all three days, the control group had a positive median score
+change, meaning that the people in that group generally did worse on the
+second memory test they took after waiting 10 minutes. The groups that
+listened to music and played piano in between tests both had a negative
+median score change, meaning that those people generally did better on
+the second memory test. However, the playing piano group’s median change
+was lower, implying that playing piano causes a better improvement in
+score.
+
+Next, we decided to look at whether this pattern stayed the same for
+every individual day.
 
 ``` r
 data %>%
@@ -279,6 +299,19 @@ data %>%
 
 ![](c10-islands-pt2-assignment_files/figure-gfm/unnamed-chunk-4-1.png)<!-- -->
 
+Interestingly, while the median score change stays positive for the
+control group and negative for the playing piano group across all three
+days, it changes for the listening to music group. On day one, the
+listening to music group had a positive median score change. On day two,
+the median score change was about 0, and on day three, it dropped into
+the negatives and became lower than the playing piano group’s score
+change. When taking all three days into account, it indicates that
+listening to music causes an improvement in score, but when looking at
+each day individually, it shows that it can vary.
+
+We also wanted to look at whether listening to classical music regularly
+outside of the experiment affected participants’ scores.
+
 ``` r
 data %>%
   ggplot(aes(x = Group, y = Score.Change)) +
@@ -290,6 +323,18 @@ data %>%
     ## (`stat_boxplot()`).
 
 ![](c10-islands-pt2-assignment_files/figure-gfm/unnamed-chunk-5-1.png)<!-- -->
+
+The pattern of the control group having the least improvement in scores
+and the playing piano group have the greatest improvement in scores
+remained whether participants regularly listened to classical music or
+not. The median score change for the control and playing piano groups
+was about the same in both cases, but the listening to music group did
+see a lower median score change for participants who regularly listen to
+classical music.
+
+To explore the difference between participants who do or do not listen
+to classical music further, we looked at the number they missed on the
+first attention test across each day.
 
 ``` r
 data %>%
@@ -304,6 +349,19 @@ data %>%
 ```
 
 ![](c10-islands-pt2-assignment_files/figure-gfm/unnamed-chunk-6-1.png)<!-- -->
+
+There was a similar pattern for each day. The participants in the
+control and playing piano groups who listened to classical music outside
+of the experiment always had a lower median number of questions missed
+on the first test they took compared to people who didn’t listen to
+classical music outside of the experiment. However, the participants who
+listened to classical music outside of the experiment in the listening
+to music group always had a higher median number of questions missed on
+the first test they took.
+
+To understand the differences in scores between each day further, we
+looked at the mean number of questions missed in each group for each
+individual test.
 
 ``` r
 data <- data %>%
@@ -372,6 +430,21 @@ mean_by_test %>%
 
 ![](c10-islands-pt2-assignment_files/figure-gfm/unnamed-chunk-7-1.png)<!-- -->
 
+Across all three days, the playing piano group always had a lower mean
+number missed on the second test than the first test. The control group
+always had a higher mean number missed on the second test than the first
+test. Meanwhile, the listening to music group had a lower mean on the
+second test on the first day, a slightly higher mean on the second day,
+and a lower mean again on the third day. Notably, the mean number missed
+on the third day dropped significantly on the second test. Up until that
+point, the mean number missed for the listening to music group was
+always greater than those of the control and playing piano groups, but
+at this point it dropped beneath the mean for the control group. The
+third day saw a large improvement for the listening to music group
+compared to the other days.
+
+We also considered the effect of age on score differences.
+
 ``` r
 data2 <- read_csv("C:/Users/polar/OneDrive/Documents/School/2026-2027 1st Semester/Data Science/RStudio/data-science-curriculum-build/Data-Science-2026/challenges/data/c10_data.csv") %>%
   rename(
@@ -416,6 +489,15 @@ df_person %>%
 
 ![](c10-islands-pt2-assignment_files/figure-gfm/unnamed-chunk-8-1.png)<!-- -->
 
+Age doesn’t seem to have a consistent effect on score changes for the
+participants. In the control group, there was a slight trend of scores
+improving on the second test as participants got older. There was a
+clearer trend of improvement with increased age in playing piano group.
+On the other hand, in the listening group, scores tended to worsen on
+the second test as participants got older.
+
+Additionally, we observed the effect of major on scores.
+
 ``` r
 score_by_major <-
   data %>%
@@ -436,6 +518,47 @@ score_by_major %>%
 
 ![](c10-islands-pt2-assignment_files/figure-gfm/unnamed-chunk-9-1.png)<!-- -->
 
+Law students had the lowest mean number missed on the tests, while
+business students had the highest. Business and education were the only
+majors to have a mean of over 20. This visual alone implies that law
+students do the best on memory tests and business students do the worst,
+but since we selected students randomly and did not have the same amount
+of people for each major, it is hard to rule out random variation
+between individuals being the cause behind this.
+
+Finally, we checked for significant statistical differences between
+groups.
+
+``` r
+fit <- data %>%
+  lm(formula = Score.Change ~ Group)
+
+tidy(fit, conf.int = TRUE)
+```
+
+    ## # A tibble: 3 × 7
+    ##   term               estimate std.error statistic  p.value conf.low conf.high
+    ##   <chr>                 <dbl>     <dbl>     <dbl>    <dbl>    <dbl>     <dbl>
+    ## 1 (Intercept)            1.95     0.482      4.04 6.12e- 5    1.000      2.89
+    ## 2 GroupListening        -3.00     0.591     -5.08 5.06e- 7   -4.16      -1.84
+    ## 3 GroupPlaying Piano    -5.42     0.684     -7.92 1.16e-14   -6.76      -4.08
+
+The p-values for each term are below 0.05, indicating that each group
+has a statistically significant effect on score changes. The estimates
+show that the control group, which is used as the reference level, is
+predicted to have a positive score change, while the listening to music
+and playing piano groups are predicted to have a negative score change.
+The playing piano group has the greatest negative predicted score
+change.
+
+The 95% confidence interval for the estimate of the control group only
+includes numbers in the positives, while the other groups’ intervals
+only include numbers in the negatives. The playing piano and listening
+to music groups’ intervals slightly overlap, but it is clear playing or
+listening to music has an overall positive effect on scores compared to
+doing nothing between tests. These observations line up with our
+previous findings about score improvements based on group.
+
 ### **q3** Key Analyses
 
 Present the key analyses that support your questions / hypotheses. This
@@ -453,7 +576,7 @@ data %>%
     ## Warning: Removed 2 rows containing non-finite outside the scale range
     ## (`stat_boxplot()`).
 
-![](c10-islands-pt2-assignment_files/figure-gfm/unnamed-chunk-10-1.png)<!-- -->
+![](c10-islands-pt2-assignment_files/figure-gfm/unnamed-chunk-11-1.png)<!-- -->
 
 ``` r
 mean_by_test <- data %>%
@@ -482,7 +605,7 @@ mean_by_test %>%
   geom_point()
 ```
 
-![](c10-islands-pt2-assignment_files/figure-gfm/unnamed-chunk-11-1.png)<!-- -->
+![](c10-islands-pt2-assignment_files/figure-gfm/unnamed-chunk-12-1.png)<!-- -->
 
 ``` r
 data2 <- read_csv("C:/Users/polar/OneDrive/Documents/School/2026-2027 1st Semester/Data Science/RStudio/data-science-curriculum-build/Data-Science-2026/challenges/data/c10_data.csv") %>%
@@ -526,7 +649,7 @@ df_person %>%
 
     ## `geom_smooth()` using formula = 'y ~ x'
 
-![](c10-islands-pt2-assignment_files/figure-gfm/unnamed-chunk-12-1.png)<!-- -->
+![](c10-islands-pt2-assignment_files/figure-gfm/unnamed-chunk-13-1.png)<!-- -->
 
 ### **q4** Answers
 

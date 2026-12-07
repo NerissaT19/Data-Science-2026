@@ -44,6 +44,7 @@ Make sure to commit both the challenge report (`report.md` file) and supporting 
 
 ```{r setup}
 library(tidyverse)
+library(broom)
 library(rsample)
 
 # TODO: Include any other packages you need
