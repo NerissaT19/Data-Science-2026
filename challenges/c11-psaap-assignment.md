@@ -290,8 +290,9 @@ of fluid, for different experimental settings (e.g. different dimensions
 ##       design your visual to handle the multiple simulations,
 ##       each identified by different values of idx
 df_psaap %>%
-  ggplot(aes(x = T_norm, y = idx, color = factor(x))) +
-  geom_point()
+  ggplot(aes(x = x, y = T_norm, group = idx)) +
+  geom_point() +
+  geom_line()
 ```
 
 ![](c11-psaap-assignment_files/figure-gfm/q2-task-1.png)<!-- -->
@@ -440,7 +441,7 @@ df_psaap %>%
     variable as well, and we can’t use the others to predict new values
     for it.
 - Which inputs are *statistically significant*, according to the model?
-  - `L`, `W`, `U_0`, `C_fp`, `d_p`, and `I_0` are statistically
+  - `x`, `L`, `W`, `U_0`, `C_fp`, `d_p`, and `I_0` are statistically
     significant.
 - What is the regression coefficient for `x`? What about the regression
   coefficient for `T_f`?
@@ -452,15 +453,18 @@ df_psaap %>%
     standard deviation of `T_f` is 38.94204 in `df_psaap`.
 - How do these standard deviations relate to the regression coefficients
   for `x` and `T_f`?
-  - The standard deviations are larger when the regression coefficients
-    are smaller for `x` and `T_f`.
+  - These standard deviations can be used to interpret the regression
+    coefficients for `x` and `T_f`. If predictors have different units,
+    their effects can be standardized by multiplying the standard
+    deviation by the regression coefficient.
 - Note that literally *all* of the inputs above have *some* effect on
   the output `T_norm`; so they are all “significant” in that sense. What
   does this tell us about the limitations of statistical significance
   for interpreting regression coefficients?
-  - Since statistical significance is technically always present, it has
-    the limitation of making regression coefficients seem like they have
-    a greater effect than they actually do.
+  - This tells us that statistical significance alone can’t identify
+    whether a variable has a strong effect on the outcome or not. It is
+    a property of the dataset that only indicates whether or not we have
+    enough data to suggest that a variable has a stable effect.
 
 ## Contrasting CI and PI
 
@@ -611,7 +615,8 @@ bind_rows(
     pattern fits its slope more than in the x-only model.
 - Which model tends to be *more confident* in its predictions? Put
   differently, which model has *narrower prediction intervals*?
-  - The q4 model tends to be more confident in its predictions.
+  - The q4 model tends to be more confident in its predictions. Its
+    prediction intervals are smaller than those of the x only model.
 - How many predictors does the `fit_simple` model need in order to make
   a prediction? What about your model `fit_q4`?
   - The `fit_simple` model needs one predictor to make a prediction.
@@ -721,6 +726,53 @@ df_design %>%
     ##   <dbl> <dbl> <dbl> <dbl>  <dbl>  <dbl>  <dbl>
     ## 1     1   0.2  0.04     1   1.88   1.46   2.30
 
+``` r
+df_design_bonus <- tibble(x = 1, L = 0.2, W = 0.04, U_0 = 1.0, C_fp = 1000)
+
+fit_q6_bonus <- df_train %>%
+  lm(
+    data = .,
+    formula = T_norm ~ x + L + W + U_0 + C_fp
+  )
+
+mse(fit_q6_bonus, df_validate)
+```
+
+    ## [1] 0.04823269
+
+``` r
+df_q6_bonus <- df_validate %>%
+  add_uncertainties(
+    model = fit_q6_bonus,
+    prefix = "pi",
+    interval = "prediction",
+    level = pr_level
+  )
+
+df_q6_bonus %>%
+  summarize(coverage_bonus = mean(pi_lwr <= T_norm & T_norm <= pi_upr))
+```
+
+    ## # A tibble: 1 × 1
+    ##   coverage_bonus
+    ##            <dbl>
+    ## 1            0.9
+
+``` r
+df_design_bonus %>%
+  add_uncertainties(
+    model = fit_q6_bonus,
+    prefix = "pi",
+    interval = "prediction",
+    level = pr_level
+  )
+```
+
+    ## # A tibble: 1 × 8
+    ##       x     L     W   U_0  C_fp pi_fit pi_lwr pi_upr
+    ##   <dbl> <dbl> <dbl> <dbl> <dbl>  <dbl>  <dbl>  <dbl>
+    ## 1     1   0.2  0.04     1  1000   1.85   1.48   2.22
+
 **Recommendation**:
 
 - How much do you trust your model? Why?
@@ -743,9 +795,12 @@ df_design %>%
   - I would recommend that the design team plans around an interval of
     1.457 to 2.296.
 - Are there any other recommendations you would provide?
-  - The team may want to consider fixing the variable `C_fp`, as it
-    lowers the mean squared error and narrows the prediction interval.
-    However, it does slightly lower the coverage from 0.933 to 0.9.
+  - The team may want to consider fixing the variable `C_fp`. Fixing
+    `C_fp` to 1000 lowers the mean squared error from 0.0493 to 0.0482
+    and narrows the prediction interval. The original model’s prediction
+    interval has a width of about 0.839, while the model with a fixed
+    `C_fp` value’s prediction interval has a width of about 0.744.
+    However, fixing `C_fp` does lower the coverage from 0.933 to 0.9.
 
 *Bonus*: One way you could take this analysis further is to recommend
 which other variables the design team should tightly control. You could
