@@ -105,7 +105,15 @@ library(tidyverse)
 
 ``` r
 library(broom)
+library(modelr)
 ```
+
+    ## 
+    ## Attaching package: 'modelr'
+    ## 
+    ## The following object is masked from 'package:broom':
+    ## 
+    ##     bootstrap
 
 # Setup
 
@@ -301,7 +309,12 @@ hypothesis test.
 ``` r
 ## TODO: Devise your own way to test the hypothesis posed above.
 df_data %>%
-  summarize(matches = mean(subject_race == tolower(raw_Race), na.rm = TRUE))
+  summarize(
+    matches = mean(
+      subject_race == tolower(raw_Race),
+      na.rm = TRUE
+      )
+    )
 ```
 
     ## # A tibble: 1 × 1
@@ -336,8 +349,14 @@ df_data %>%
   group_by(subject_age) %>%
   summarize(arrest_rate = mean(arrest_made == TRUE, na.rm = TRUE)) %>%
   ggplot(aes(x = subject_age, y = arrest_rate)) +
-  geom_point()
+  geom_point() +
+  geom_smooth()
 ```
+
+    ## `geom_smooth()` using method = 'loess' and formula = 'y ~ x'
+
+    ## Warning: Removed 1 row containing non-finite outside the scale range
+    ## (`stat_smooth()`).
 
     ## Warning: Removed 1 row containing missing values or values outside the scale range
     ## (`geom_point()`).
@@ -368,12 +387,20 @@ df_data %>%
 
 - How does `arrest_rate` tend to vary with `subject_age`?
   - For those older than 25, `arrest_rate` tends to lower with
-    `subject_age`.
+    `subject_age`. For those under 25, `arrest_rate` climbs steeply
+    until a little under 20, where it falls again. It then rises at a
+    slower rate until 25. Additionally, around a little over 75,
+    `arrest_rate` starts to climb slightly.
 - How does `arrest_rate` tend to vary with `subject_sex`?
-  - Males have a higher `arrest_rate` than females.
+  - Males have a higher `arrest_rate` than females. It is about 0.0175
+    higher.
 - How does `arrest_rate` tend to vary with `subject_race`?
   - `subject_race` from highest to lowest `arrest_rate` is: hispanic,
-    black, other, white, asian/pacific islander, and unknown.
+    black, other, white, asian/pacific islander, and unknown. Most
+    `arrest_rate` values are under 0.035, except for the black and
+    hispanic categories. The difference between the highest
+    `arrest_rate`, for hispanic people, and the lowest `arrest_rate`,
+    for asians/pacific islanders is about 0.045.
 
 # Modeling
 
@@ -526,12 +553,22 @@ fit_q8 %>% tidy()
   terms in the model?
   - Controlling for found contraband lowers the coefficient estimates
     for the `subject_race` terms in the model, but it increases their
-    standard errors.
+    standard errors. The coefficient estimate for `subject_raceblack`
+    dropped from about 0.38 to about -0.051, and the coefficient
+    estimate for `subject_racehispanic` dropped from about 0.893 to
+    about 0.221. The standard error for `subject_raceblack` increased
+    from about 0.01 to about 0.027 and the standard error
+    `subject_racehispanic` increased from about 0.009 to about 0.024.
+    Controlling for found contraband also affected the p-values of
+    `subject_race` terms. The p-value for `subject_raceblack` increased
+    from 3.122686e-299 to 5.799852e-02 and the p-value for
+    `subject_racehispanic`, which was originally 0, became 1.315634e-20.
 - What does the *finding of contraband* tell us about the stop? What
   does it *not* tell us about the stop?
   - The finding of contraband tells us that a search was conducted for a
-    stop, but it does not tell us whether a person was arrested or not
-    or what the specific contraband was.
+    stop, but it does not tell us whether a person was arrested or not,
+    what the specific contraband was, or any demographic information
+    about the person involved.
 
 ### **q9** Go deeper: Pose at least one more question about the data and fit at least one more model in support of answering that question.
 
@@ -539,8 +576,7 @@ fit_q8 %>% tidy()
 fit_q9 <-
   glm(
     formula = arrest_made ~ subject_age + subject_race + subject_sex + contraband_drugs +
-      contraband_weapons + contraband_alcohol +
-      contraband_other,
+      contraband_weapons + contraband_alcohol + contraband_other,
     data = df_data %>%
       filter(
         !is.na(arrest_made),
@@ -549,7 +585,7 @@ fit_q9 <-
     family = "binomial"
   )
 
-fit_q9 %>% tidy()
+tidy(fit_q9)
 ```
 
     ## # A tibble: 9 × 5
@@ -570,11 +606,22 @@ fit_q9 %>% tidy()
 - Document your question and findings
   - Question: What type of contraband is most likely to lead to an
     arrest?
-    - “Alcohol” and “other” have the greatest coefficient estimates, and
-      both are within 0.1 of each other. “Weapons” has the lowest
-      coefficient estimate.
+    - “Alcohol” and “other” have the greatest coefficient estimates, at
+      0.633 and 0.602 respectively, and they are the only predictors
+      with coefficients within 0.1 of each other. “Weapons” has the
+      lowest coefficient estimate, at 0.232.
     - According to my model, alcohol is the most likely to lead to an
       arrest, and weapons are the least likely to lead to an arrest.
+      Since alcohol has the highest coefficient estimate, it has the
+      strongest positive relationship with arrest. The opposite applies
+      to weapons.
+    - All of the contraband predictors have statistically significant
+      p-values, as they are all below 0.05.
+    - Weapons has the highest p-value, at 1.321851e-07, while alcohol
+      has the lowest p-value, at 1.226766e-121. Weapons also has the
+      highest standard error, at 0.044.
+    - `subject_sexfemale` is the only predictor in the model to have a
+      negative relationship with arrest.
 
 ## Further Reading
 
